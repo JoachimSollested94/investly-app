@@ -1,14 +1,14 @@
 /* Nyvestor: fresh navigation, offline support and safe landing-page updates. */
-const CACHE = 'investly-v202';
+const CACHE = 'investly-v203';
 const CORE = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./nyvestor-mint-glass-icon-32.png",
-  "./nyvestor-mint-glass-icon-180.png",
-  "./nyvestor-mint-glass-icon-192.png",
-  "./nyvestor-mint-glass-icon-512.png",
-  "./nyvestor-mint-glass-maskable-512.png",
+  "./nyvestor-mint-n-icon-32.png",
+  "./nyvestor-mint-n-icon-180.png",
+  "./nyvestor-mint-n-icon-192.png",
+  "./nyvestor-mint-n-icon-512.png",
+  "./nyvestor-mint-n-maskable-512.png",
   "./assets/AccountBackdrop-DyaXHARU.css",
   "./assets/AccountBackdrop-Mt-sXJNA.js",
   "./assets/Button-BO5hgjGI.js",
