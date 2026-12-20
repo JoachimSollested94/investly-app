@@ -1,76 +1,26 @@
-/* Nyvestor: fresh navigation, offline support and safe landing-page updates. */
-const CACHE = 'investly-v203';
+/* Nyvestor. Install the complete offline app before switching an existing phone. */
+const CACHE = 'investly-v205';
 const CORE = [
-  "./",
-  "./index.html",
   "./manifest.webmanifest",
   "./nyvestor-mint-n-icon-32.png",
   "./nyvestor-mint-n-icon-180.png",
   "./nyvestor-mint-n-icon-192.png",
   "./nyvestor-mint-n-icon-512.png",
-  "./nyvestor-mint-n-maskable-512.png",
-  "./assets/AccountBackdrop-DyaXHARU.css",
-  "./assets/AccountBackdrop-Mt-sXJNA.js",
-  "./assets/Button-BO5hgjGI.js",
-  "./assets/CommercialDisclosure-DXXWisd0.js",
-  "./assets/DiscoveryBackdrop-C-dkOfGl.css",
-  "./assets/DiscoveryBackdrop-Cv0h3YiU.js",
-  "./assets/GuideBackControl-B0vfVaDk.css",
-  "./assets/GuideBackControl-DLgSqwnw.js",
-  "./assets/GuideInstructions-CJNTz1OA.css",
-  "./assets/GuideInstructions-DO4LoSWH.js",
-  "./assets/GuideLink-DD8TTsEi.css",
-  "./assets/GuideLink-DlNUOVjv.js",
-  "./assets/account-0klwcfY7.css",
-  "./assets/arrow-right-B7JmrYjK.js",
-  "./assets/arrow-right-VlFUCzNN.css",
-  "./assets/arrow-up-right-2DVshfpy.js",
-  "./assets/calendar-days-Iks9HZbL.js",
-  "./assets/chevron-down-CBZU3r8G.js",
-  "./assets/chevron-up-697OFJ64.js",
-  "./assets/choice-CXSQaswe.css",
-  "./assets/cinematic-plan-DHk4jlFr.css",
-  "./assets/earth-HT5Cb29q.js",
-  "./assets/index-CiICu9xi.css",
-  "./assets/index-wn7TJPTZ.js",
-  "./assets/inter-italic-latin-ext-variable-0pjOp8NU.woff2",
-  "./assets/inter-italic-latin-variable-DpCbqKDY.woff2",
-  "./assets/inter-latin-ext-variable-DO1Apj_S.woff2",
-  "./assets/inter-latin-variable-Dx4kXJAl.woff2",
-  "./assets/layers-B-pAsuY3.js",
-  "./assets/opening-heading-Bj-cRRPi.css",
-  "./assets/opening-heading-C5F_9aAv.js",
-  "./assets/page--ukwmJ5-.css",
-  "./assets/page-8l01fQ5F.js",
-  "./assets/page-B5Ijql9u.js",
-  "./assets/page-BX0vg5Pr.js",
-  "./assets/page-Bk4V23OC.js",
-  "./assets/page-Bt04PO14.css",
-  "./assets/page-C-mUQW9d.js",
-  "./assets/page-C0eQltA1.js",
-  "./assets/page-CC7fljdM.css",
-  "./assets/page-CDQFpU7_.css",
-  "./assets/page-CRz16OFs.js",
-  "./assets/page-CTDekG8-.js",
-  "./assets/page-CVaZ-cHL.js",
-  "./assets/page-D3lueeuh.css",
-  "./assets/page-PA9HcXYc.js",
-  "./assets/page-XOR-RjHu.js",
-  "./assets/page-mv_bNIug.css",
-  "./assets/platform-CP4vmoZw.css",
-  "./assets/plus-vVR6HOaH.js",
-  "./assets/transfer-B6HlA2IF.css",
-  "./assets/trending-up-h4EagiIo.js"
+  "./nyvestor-mint-n-maskable-512.png"
 ];
 const ROOT = new URL('./', self.registration.scope);
 const SHELL = new URL('index.html', ROOT).href;
+const RELEASE_URL = SHELL + '?nyv=205';
 
-self.addEventListener('install', (event) => {
+self.addEventListener('install', event => {
   event.waitUntil((async () => {
+    const response = await fetch(RELEASE_URL, {cache:'no-store'});
+    if (!response.ok || !(await response.clone().text()).includes('name="nyvestor-release" content="205"')) {
+      throw new Error('Waiting for the matching Nyvestor release');
+    }
     const cache = await caches.open(CACHE);
-    // Bypass the browser's ten-minute HTTP cache. Activate only once the new
-    // shell and its compiled assets are ready, so offline users keep a working app.
-    await cache.addAll(CORE.map(path => new Request(new URL(path, ROOT), { cache: 'reload' })));
+    await cache.addAll(CORE.map(path => new Request(new URL(path, ROOT), {cache:'reload'})));
+    await cache.put(SHELL, response);
     await self.skipWaiting();
   })());
 });
@@ -100,19 +50,9 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
-async function navigation(request) {
+async function navigation() {
   const cache = await caches.open(CACHE);
-  try {
-    let response = await fetch(request, { cache: 'no-store' });
-    // GitHub Pages returns 404 for app routes. Fetch the current shell explicitly
-    // rather than preferring a shell left over from an earlier release.
-    if (!response.ok) response = await fetch(SHELL, { cache: 'no-store' });
-    if (!response.ok) throw new Error('App shell unavailable');
-    try { await cache.put(SHELL, response.clone()); } catch { /* Storage may be full. */ }
-    return response;
-  } catch {
-    return (await cache.match(SHELL)) || Response.error();
-  }
+  return (await cache.match(SHELL)) || fetch(RELEASE_URL, {cache:'no-store'});
 }
 
 async function resource(request) {
@@ -137,6 +77,6 @@ async function resource(request) {
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  if (request.method !== 'GET' || new URL(request.url).origin !== ROOT.origin) return;
-  event.respondWith(request.mode === 'navigate' ? navigation(request) : resource(request));
+  if (request.method !== 'GET' || !request.url.startsWith(ROOT.href)) return;
+  event.respondWith(request.mode === 'navigate' ? navigation() : resource(request));
 });
