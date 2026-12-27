@@ -17,7 +17,7 @@
     <meta name="apple-mobile-web-app-title" content="Nyvestor" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="color-scheme" content="light">
-    <meta name="nyvestor-release" content="208">
+    <meta name="nyvestor-release" content="209">
   <title>Nyvestor · Din første investering</title>
   <style>html { color-scheme: light; background: #fff; }
 body { margin: 0; }
@@ -2842,7 +2842,34 @@ html:has(.v12-expanded){overflow:hidden}
  html body #nv9-discovery article.nv7-phone:has(.v12-host)>header{padding-block:5px!important;min-height:50px!important;height:auto!important}
  html body #nv9-discovery #stock-review.centered-guide>article.inspect-card.with-inspector>h1,
  html body #nv9-discovery article.nv7-phone .trade10>h1.v12-heading{margin:12px auto!important}
-}</style></head>
+}</style><style>
+/* Hold the four goal choices in place as the introduction changes. */
+html body #nyv7 article .goal p.goal-intro {
+  box-sizing: border-box;
+  width: 94%;
+  max-width: 370px;
+  min-height: 3lh;
+  margin: 10px auto 0;
+  padding: 0;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 15px;
+  line-height: 1.48;
+  letter-spacing: -.013em;
+}
+html body #nyv7 article .goal figure.goal-illustration p.goal-intro {
+  width: calc(100% - 28px);
+  position: relative;
+  min-height: 4lh;
+  align-content: center;
+  margin-top: calc(10px - 1lh);
+}
+@media (max-width: 355px) {
+  html body #nyv7 article .goal p.goal-intro { min-height: 4lh; }
+  html body #nyv7 article .goal figure.goal-illustration p.goal-intro { margin-top: 10px; }
+}
+</style>
+</head>
 <body>
 <style>#nv-design-studio .nv-photo{position:relative;isolation:isolate}
 #nv-design-studio .nv-photo img{width:100%;height:auto;max-height:none}
@@ -2988,20 +3015,20 @@ html:has(.v12-expanded){overflow:hidden}
 <article>
 <header><button type="button" class="wordmark ny-home" aria-label="Nyvestor – gå til forsiden">Nyvestor</button><button type="button" class="back" hidden>Tilbage til beløb</button></header>
 <section class="goal">
-<h1>Hvorfor vil du<br>investere?</h1>
-<p class="goal-intro">Tænk på, hvad du gerne vil bruge pengene til. Det gør det lettere at vælge, hvor længe de kan stå.</p>
-<figure class="goal-illustration"><div class="nyv-illustrated-step"><button class="model-replay" data-scene="goal" type="button" aria-label="Afspil animationen igen"><canvas class="ny-model plate-goal" width="720" height="464" role="img" aria-label="Kompas"></canvas></button><details class="old-model" hidden><summary>Tidligere illustration</summary><div class="studio">
+<h1>Hvad går du og<br><span>drømmer om?</span></h1>
+<p class="goal-intro" aria-live="polite" aria-atomic="true">Det kan være lidt nemmere at spare op, når vi har et mål. Vælg det, der passer bedst til dig lige nu. Det er helt okay at vælge “Ved ikke”.</p>
+<figure class="goal-illustration goal-card"><div class="nyv-illustrated-step"><button class="model-replay" data-scene="goal" type="button" aria-label="Afspil animationen igen"><canvas class="ny-model plate-goal" width="720" height="464" role="img" aria-label="Kompas"></canvas></button><details class="old-model" hidden><summary>Tidligere illustration</summary><div class="studio">
 <div class="scene savings" aria-hidden="true"><canvas class="heap"></canvas></div>
 <div class="scene house" aria-hidden="true"><i class="site-shadow"></i><div class="house-art"><img src="data:image/webp;base64,UklGRnwAAABXRUJQVlA4WAoAAAAQAAAAfwAAfwAAQUxQSBAAAAABBxAREQYgIfz/r0T0P/UPVlA4IEYAAABwBgCdASqAAIAAPm02mUmkIyKhIIgAgA2JaW7hdJAAT22IvEFRz2xF4gqOe2IvEFRz2xF4gqOe2IvEE2AA/v+VgAAAAAAA" alt=""><canvas></canvas></div></div>
 <div class="scene holiday showing" aria-hidden="true"><i class="base-shadow"></i><div class="beach-art"><img src="data:image/webp;base64,UklGRnwAAABXRUJQVlA4WAoAAAAQAAAAfwAAfwAAQUxQSBAAAAABBxAREQYgIfz/r0T0P/UPVlA4IEYAAABwBgCdASqAAIAAPm02mUmkIyKhIIgAgA2JaW7hdJAAT22IvEFRz2xF4gqOe2IvEFRz2xF4gqOe2IvEE2AA/v+VgAAAAAAA" alt=""><canvas></canvas><video muted playsinline preload="auto" aria-hidden="true"></video></div></div>
 <div class="scene beacon-scene" aria-hidden="true"><i class="tower-shadow"></i><div class="lighthouse"><div class="beam"></div><img alt="" src="data:image/webp;base64,UklGRnwAAABXRUJQVlA4WAoAAAAQAAAAfwAAfwAAQUxQSBAAAAABBxAREQYgIfz/r0T0P/UPVlA4IEYAAABwBgCdASqAAIAAPm02mUmkIyKhIIgAgA2JaW7hdJAAT22IvEFRz2xF4gqOe2IvEFRz2xF4gqOe2IvEE2AA/v+VgAAAAAAA"><i class="lamp"></i></div></div>
 <button class="replay" type="button" aria-label="Afspil vindstødet"><span class="play-palm">Afspil vindstødet</span></button>
 </div>
-</details></div><figcaption class="explanation" aria-live="polite" aria-atomic="true"><strong></strong><span></span></figcaption></figure>
+</details></div></figure>
 <div class="controls">
-<div class="choices" role="group" aria-label="Hvorfor vil du investere?"><i aria-hidden="true"></i><button type="button" aria-pressed="false">Opsparing</button><button type="button" aria-pressed="false">Bolig</button><button type="button" aria-pressed="false">Frihed</button><button type="button" aria-pressed="false">Ved ikke</button></div>
+<div class="choices" role="group" aria-label="Hvad går du og drømmer om?"><i aria-hidden="true"></i><button type="button" aria-pressed="false">Opsparing</button><button type="button" aria-pressed="false">Bolig</button><button type="button" aria-pressed="false">Frihed</button><button type="button" aria-pressed="false">Ved ikke</button></div>
 
-<button type="button" class="primary" disabled>Fortsæt</button>
+<button type="button" class="primary" disabled>Prøv med et beløb</button>
 <details class="ny-risk"><summary class="cursor-interaction">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1.15" stroke="none" fill="currentColor"/></svg>
       <span>Du kan tabe penge, når du investerer</span>
@@ -4226,24 +4253,12 @@ function beginGoal(){
 
 const find=s=>root.querySelector(s);
 const buttons=[...root.querySelectorAll('.goal .choices button')],scenes=[...root.querySelectorAll('.scene')];
-const motivations = [
-  {
-    "title": "Få mere ud af min opsparing",
-    "description": "Prøv at se, hvad der kan ske med pengene over tid."
-  },
-  {
-    "title": "Spare op til en bolig",
-    "description": "Hvornår får du brug for pengene til udbetalingen?"
-  },
-  {
-    "title": "Få flere muligheder senere",
-    "description": "Måske vil du gerne kunne gå ned i tid en dag."
-  },
-  {
-    "title": "Jeg ved det ikke endnu",
-    "description": "Du kan sagtens prøve dig frem uden et bestemt mål."
-  }
-];
+const goalInvitations = {
+  Bolig:'Måske har du allerede en bolig i tankerne. Lad os se, hvad du selv kunne nå at spare op til den.',
+  Frihed:'Hvad ville du gerne have mere tid til? Om lidt ser vi, hvad du kunne lægge til side til det.',
+  Opsparing:'En opsparing kan give dig friheden til at sige ja til flere af de ting, du har lyst til. Om lidt ser vi sammen på, hvordan din opsparing kan vokse over tid.',
+  'Ved ikke':'Det er helt okay. Vi kan sagtens prøve at regne på en opsparing, selvom du ikke ved, hvad du vil bruge den til.'
+};
 const format=new Intl.NumberFormat('da-DK'),motion=matchMedia('(prefers-reduced-motion:reduce)');
 const range=find('#nyv-jar-month'),back=find('.back'),replay=find('.replay');
 const beam=find('.beam'),lamp=find('.lamp');
@@ -4529,26 +4544,6 @@ if(!suppressTap){const elapsed=(performance.now()-started)/1000;replay.dataset.b
  };
  replay.onpointerup=replay.onpointercancel=replay.onlostpointercapture=()=>{dragging=null;};
  replay.onclick=e=>{if(e.detail===0||!suppressTap)play(true);suppressTap=false;};
-function makeGoalCaption(figure,items,reduce){
-  const caption=figure.querySelector('.explanation');
-  const title=caption.querySelector('strong'),detail=caption.querySelector('span');
-  let last,transition;
-  figure.classList.add('goal-card');
-  caption.hidden=false;
-  return (selected,instant=false)=>{
-    if(last===selected)return;
-    const value=items[selected]||{title:'Vælg dit mål',description:'Vælg det, der passer bedst lige nu.'};
-    title.textContent=value.title;
-    detail.textContent=value.description;
-    transition?.cancel();
-    if(last!==undefined&&!instant&&!reduce.matches){
-      transition=caption.animate([{opacity:.18,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:270,easing:'ease-out'});
-    }
-    last=selected;
-  };
-}
-
-let goalCaption;
 function paintGoal(instant=false){
     if(instant||!find('.plate-goal').dataset.motif||currentPage!=='goal')NyModel.draw(find('.plate-goal'),2,1,{goal:goalChosen?choice:null});
    playLabel.hidden=choice!==2;
@@ -4557,8 +4552,14 @@ function paintGoal(instant=false){
    find('.goal .choices i').style.transform='translateX('+choice*100+'%)';
    find('.goal .choices i').hidden=!goalChosen;
    find('.primary').disabled=!goalChosen;
-   goalCaption??=makeGoalCaption(find('.goal-illustration'),motivations,motion);
-   goalCaption(goalChosen?choice:-1,instant);
+   if (goalChosen) {
+     const goal = buttons[choice].textContent.trim();
+     const intro = find('.goal-intro');
+     const card = find('.goal-illustration');
+     if (goal === 'Opsparing' && intro.parentNode !== card) card.append(intro);
+     if (goal !== 'Opsparing' && intro.parentNode === card) card.before(intro);
+     intro.textContent = goalInvitations[goal];
+   }
 
  }
 const startInput=find('#nyv-start-cash'),methodButtons=[...root.querySelectorAll('.method button')];
