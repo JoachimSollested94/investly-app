@@ -17,7 +17,7 @@
     <meta name="apple-mobile-web-app-title" content="Nyvestor" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="color-scheme" content="light">
-    <meta name="nyvestor-release" content="209">
+    <meta name="nyvestor-release" content="210">
   <title>Nyvestor · Din første investering</title>
   <style>html { color-scheme: light; background: #fff; }
 body { margin: 0; }
@@ -4254,10 +4254,10 @@ function beginGoal(){
 const find=s=>root.querySelector(s);
 const buttons=[...root.querySelectorAll('.goal .choices button')],scenes=[...root.querySelectorAll('.scene')];
 const goalInvitations = {
-  Bolig:'Måske har du allerede en bolig i tankerne. Lad os se, hvad du selv kunne nå at spare op til den.',
-  Frihed:'Hvad ville du gerne have mere tid til? Om lidt ser vi, hvad du kunne lægge til side til det.',
-  Opsparing:'En opsparing kan give dig friheden til at sige ja til flere af de ting, du har lyst til. Om lidt ser vi sammen på, hvordan din opsparing kan vokse over tid.',
-  'Ved ikke':'Det er helt okay. Vi kan sagtens prøve at regne på en opsparing, selvom du ikke ved, hvad du vil bruge den til.'
+  Bolig:'En investering kan potentielt bringe dig tættere på den dag, du får nøglerne til dit eget hjem.',
+  Frihed:'En investering kan potentielt give dig mere frihed. Fx til at holde lidt længere ferie eller gå ned i tid.',
+  Opsparing:'En investering kan potentielt give dig frihed til at sige ja til flere af de ting, du har lyst til.',
+  'Ved ikke':'En investering kan potentielt give dig flere muligheder senere. Det er helt okay, hvis du ikke har et mål endnu.'
 };
 const format=new Intl.NumberFormat('da-DK'),motion=matchMedia('(prefers-reduced-motion:reduce)');
 const range=find('#nyv-jar-month'),back=find('.back'),replay=find('.replay');
@@ -4556,8 +4556,7 @@ function paintGoal(instant=false){
      const goal = buttons[choice].textContent.trim();
      const intro = find('.goal-intro');
      const card = find('.goal-illustration');
-     if (goal === 'Opsparing' && intro.parentNode !== card) card.append(intro);
-     if (goal !== 'Opsparing' && intro.parentNode === card) card.before(intro);
+     if (intro.parentNode !== card) card.append(intro);
      intro.textContent = goalInvitations[goal];
    }
 

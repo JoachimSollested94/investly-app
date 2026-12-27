@@ -1,5 +1,5 @@
 /* Nyvestor. Install the complete offline app before switching an existing phone. */
-const CACHE = 'investly-v209';
+const CACHE = 'investly-v210';
 const CORE = [
   "./manifest.webmanifest",
   "./nyvestor-mint-n-icon-32.png",
@@ -10,12 +10,14 @@ const CORE = [
 ];
 const ROOT = new URL('./', self.registration.scope);
 const SHELL = new URL('index.html', ROOT).href;
-const RELEASE_URL = SHELL + '?nyv=209';
+const isAppEntry = url => url.origin === ROOT.origin &&
+  (url.pathname === ROOT.pathname || url.pathname === new URL(SHELL).pathname);
+const RELEASE_URL = SHELL + '?nyv=210';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const response = await fetch(RELEASE_URL, {cache:'no-store'});
-    if (!response.ok || !(await response.clone().text()).includes('name="nyvestor-release" content="209"')) {
+    if (!response.ok || !(await response.clone().text()).includes('name="nyvestor-release" content="210"')) {
       throw new Error('Waiting for the matching Nyvestor release');
     }
     const cache = await caches.open(CACHE);
@@ -32,7 +34,7 @@ self.addEventListener('activate', (event) => {
     const windows = await self.clients.matchAll({ type: 'window' });
     const hasOpenStep = windows.some(client => {
       const url = new URL(client.url);
-      return url.origin === ROOT.origin && url.pathname.startsWith(ROOT.pathname) && url.pathname !== ROOT.pathname;
+      return url.origin === ROOT.origin && url.pathname.startsWith(ROOT.pathname) && !isAppEntry(url);
     });
     // An open guide may still import chunks from its previous release. Keep
     // those caches until a later activation with no guide steps left open.
@@ -42,7 +44,7 @@ self.addEventListener('activate', (event) => {
       const url = new URL(client.url);
       // Refresh old clients too, including versions without an update listener.
       // Leave forms and guide steps open so unfinished input is not interrupted.
-      if (url.origin !== ROOT.origin || url.pathname !== ROOT.pathname) return;
+      if (!isAppEntry(url)) return;
       // Do not await navigation from activate: its fetch waits for activation
       // to finish. Waiting for each other would leave the window loading.
       client.navigate(client.url).catch(() => {});
