@@ -1,5 +1,5 @@
 /* Nyvestor. Install the complete offline app before switching an existing phone. */
-const CACHE = 'investly-v210';
+const CACHE = 'investly-v211';
 const CORE = [
   "./manifest.webmanifest",
   "./nyvestor-mint-n-icon-32.png",
@@ -12,12 +12,12 @@ const ROOT = new URL('./', self.registration.scope);
 const SHELL = new URL('index.html', ROOT).href;
 const isAppEntry = url => url.origin === ROOT.origin &&
   (url.pathname === ROOT.pathname || url.pathname === new URL(SHELL).pathname);
-const RELEASE_URL = SHELL + '?nyv=210';
+const RELEASE_URL = SHELL + '?nyv=211';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const response = await fetch(RELEASE_URL, {cache:'no-store'});
-    if (!response.ok || !(await response.clone().text()).includes('name="nyvestor-release" content="210"')) {
+    if (!response.ok || !(await response.clone().text()).includes('name="nyvestor-release" content="211"')) {
       throw new Error('Waiting for the matching Nyvestor release');
     }
     const cache = await caches.open(CACHE);
