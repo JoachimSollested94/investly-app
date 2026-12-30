@@ -1,10 +1,12 @@
 /* Keep the installed guide available offline, even if an optional icon fails. */
-const CACHE = 'investly-v212';
+const CACHE = 'investly-v213';
 const ROOT = new URL('./', self.registration.scope);
 const SHELL = new URL('index.html', ROOT).href;
-const RELEASE_URL = SHELL + '?nyv=212';
+const RELEASE_URL = SHELL + '?nyv=213';
 const VERSION = new URL('version.json', ROOT).pathname;
 const ENTRIES = new Set([ROOT.pathname, new URL(SHELL).pathname, new URL('404.html', ROOT).pathname]);
+const FILMS = ["./nyvestor-c8efc828b7a2ebf1.mp4","./nyvestor-3a0d1cd48f58f47c.mp4","./nyvestor-3a5f1054bfdb5be3.mp4"];
+const filmURLs = new Set(FILMS.map(path => new URL(path, ROOT).href));
 const CORE = [
   "./manifest.webmanifest",
   "./nyvestor-mint-n-icon-32.png",
@@ -17,12 +19,18 @@ const inApp = url => url.origin === ROOT.origin && url.pathname.startsWith(ROOT.
 let replacing = false;
 
 async function cacheAsset(cache, path) {
-  const request = new Request(new URL(path, ROOT), {cache: 'reload'});
+  const film = FILMS.includes(path);
+  const request = new Request(new URL(path, ROOT), {cache: film ? 'force-cache' : 'reload'});
+  // The filename includes the content hash, so later releases can reuse the same film.
+  if (film) {
+    const previous = await caches.match(request);
+    if (previous?.status === 200) return cache.put(request, previous);
+  }
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
+  const timer = setTimeout(() => controller.abort(), film ? 20000 : 5000);
   try {
     const response = await fetch(request, {signal: controller.signal});
-    if (response.ok) return await cache.put(request, response);
+    if (response.status === 200) return await cache.put(request, response);
   } catch {
     // A previous installation may still have the same icon.
   } finally {
@@ -36,12 +44,12 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     replacing = !!self.registration.active;
     const response = await fetch(RELEASE_URL, {cache: 'no-store'});
-    if (!response.ok || !(await response.clone().text()).includes('name="nyvestor-release" content="212"')) {
+    if (!response.ok || !(await response.clone().text()).includes('name="nyvestor-release" content="213"')) {
       throw new Error('Waiting for the matching Nyvestor release');
     }
     const cache = await caches.open(CACHE);
     await cache.put(SHELL, response);
-    await Promise.allSettled(CORE.map(path => cacheAsset(cache, path)));
+    await Promise.allSettled([...CORE, ...FILMS].map(path => cacheAsset(cache, path)));
     await self.skipWaiting();
   })());
 });
@@ -61,7 +69,7 @@ self.addEventListener('activate', event => {
       // Do not await a navigation inside activation. Its fetch waits for activation.
       // Older versions have no message handler and need a direct navigation.
       client.navigate(client.url).catch(() => {
-        client.postMessage({type: 'nyvestor-ready', release: Number('212')});
+        client.postMessage({type: 'nyvestor-ready', release: Number('213')});
       });
     }
   })());
@@ -69,7 +77,7 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('message', event => {
   if (event.data?.type === 'nyvestor-version') {
-    event.source?.postMessage({type: 'nyvestor-ready', release: Number('212')});
+    event.source?.postMessage({type: 'nyvestor-ready', release: Number('213')});
   }
 });
 
@@ -78,10 +86,38 @@ async function navigation() {
   const local = await cache.match(SHELL);
   if (local) return local;
   const response = await fetch(RELEASE_URL, {cache: 'no-store'});
-  if (response.ok && (await response.clone().text()).includes('name="nyvestor-release" content="212"')) {
+  if (response.ok && (await response.clone().text()).includes('name="nyvestor-release" content="213"')) {
     try { await cache.put(SHELL, response.clone()); } catch { /* Online use still works. */ }
   }
   return response;
+}
+
+// A native player may first ask for only two bytes. Keep the complete film in
+// Cache Storage and return the requested interval, even in airplane mode.
+async function filmResponse(request) {
+  const cache = await caches.open(CACHE);
+  const url = request.url;
+  let response = await cache.match(url);
+  if (!response) {
+    // An interrupted install must not prevent a later online replay.
+    response = await fetch(url);
+    if (response.status !== 200) return response;
+    try { await cache.put(url, response.clone()); } catch { /* Playback is still available. */ }
+  }
+  const range = /^bytes=(\d*)-(\d*)$/i.exec(request.headers.get('Range') || '');
+  if (!range || !(range[1] || range[2])) return response;
+  const blob = await response.blob();
+  const start = range[1] ? Number(range[1]) : Math.max(0, blob.size - Number(range[2]));
+  const end = range[1] && range[2] ? Math.min(Number(range[2]), blob.size - 1) : blob.size - 1;
+  if (start > end) {
+    return new Response(null, {status: 416, headers: {'Content-Range': 'bytes */' + blob.size}});
+  }
+  return new Response(blob.slice(start, end + 1), {status: 206, headers: {
+    'Accept-Ranges': 'bytes',
+    'Content-Range': 'bytes ' + start + '-' + end + '/' + blob.size,
+    'Content-Length': String(end - start + 1),
+    'Content-Type': 'video/mp4'
+  }});
 }
 
 async function resource(request) {
@@ -108,5 +144,9 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || !request.url.startsWith(ROOT.href)) return;
   // Never present an offline version number as a successful update check.
   if (new URL(request.url).pathname === VERSION) return;
+  if (filmURLs.has(request.url)) {
+    event.respondWith(filmResponse(request));
+    return;
+  }
   event.respondWith(request.mode === 'navigate' ? navigation() : resource(request));
 });
