@@ -1,11 +1,12 @@
 /* Keep the installed guide available offline, even if an optional icon fails. */
-const CACHE = 'investly-v213';
+const CACHE = 'investly-v214';
 const ROOT = new URL('./', self.registration.scope);
 const SHELL = new URL('index.html', ROOT).href;
-const RELEASE_URL = SHELL + '?nyv=213';
+const RELEASE_URL = SHELL + '?nyv=214';
 const VERSION = new URL('version.json', ROOT).pathname;
 const ENTRIES = new Set([ROOT.pathname, new URL(SHELL).pathname, new URL('404.html', ROOT).pathname]);
-const FILMS = ["./nyvestor-c8efc828b7a2ebf1.mp4","./nyvestor-3a0d1cd48f58f47c.mp4","./nyvestor-3a5f1054bfdb5be3.mp4"];
+const FILMS = ["./nyvestor-53c6f610b248c417.mp4","./nyvestor-2f6485b6caca8f40.mp4","./nyvestor-e31603f2d51ed9f1.mp4","./nyvestor-5fd69dc0c6127a1b.mp4","./nyvestor-c59b7edf74bd7695.mp4"];
+const motion = new URL('motion-214/', ROOT).href;
 const filmURLs = new Set(FILMS.map(path => new URL(path, ROOT).href));
 const CORE = [
   "./manifest.webmanifest",
@@ -44,7 +45,7 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     replacing = !!self.registration.active;
     const response = await fetch(RELEASE_URL, {cache: 'no-store'});
-    if (!response.ok || !(await response.clone().text()).includes('name="nyvestor-release" content="213"')) {
+    if (!response.ok || !(await response.clone().text()).includes('name="nyvestor-release" content="214"')) {
       throw new Error('Waiting for the matching Nyvestor release');
     }
     const cache = await caches.open(CACHE);
@@ -69,7 +70,7 @@ self.addEventListener('activate', event => {
       // Do not await a navigation inside activation. Its fetch waits for activation.
       // Older versions have no message handler and need a direct navigation.
       client.navigate(client.url).catch(() => {
-        client.postMessage({type: 'nyvestor-ready', release: Number('213')});
+        client.postMessage({type: 'nyvestor-ready', release: Number('214')});
       });
     }
   })());
@@ -77,7 +78,7 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('message', event => {
   if (event.data?.type === 'nyvestor-version') {
-    event.source?.postMessage({type: 'nyvestor-ready', release: Number('213')});
+    event.source?.postMessage({type: 'nyvestor-ready', release: Number('214')});
   }
 });
 
@@ -86,7 +87,7 @@ async function navigation() {
   const local = await cache.match(SHELL);
   if (local) return local;
   const response = await fetch(RELEASE_URL, {cache: 'no-store'});
-  if (response.ok && (await response.clone().text()).includes('name="nyvestor-release" content="213"')) {
+  if (response.ok && (await response.clone().text()).includes('name="nyvestor-release" content="214"')) {
     try { await cache.put(SHELL, response.clone()); } catch { /* Online use still works. */ }
   }
   return response;
@@ -144,7 +145,8 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || !request.url.startsWith(ROOT.href)) return;
   // Never present an offline version number as a successful update check.
   if (new URL(request.url).pathname === VERSION) return;
-  if (filmURLs.has(request.url)) {
+  // Cache only films requested by this guide, never all possible journeys.
+  if (filmURLs.has(request.url) || (request.url.startsWith(motion) && request.url.endsWith('.mp4'))) {
     event.respondWith(filmResponse(request));
     return;
   }
