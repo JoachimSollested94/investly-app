@@ -1,8 +1,8 @@
 /* Keep the installed guide available offline, even if an optional icon fails. */
-const CACHE = 'investly-v216';
+const CACHE = 'investly-v217';
 const ROOT = new URL('./', self.registration.scope);
 const SHELL = new URL('index.html', ROOT).href;
-const RELEASE_URL = SHELL + '?nyv=216';
+const RELEASE_URL = SHELL + '?nyv=217';
 const VERSION = new URL('version.json', ROOT).pathname;
 const ENTRIES = new Set([ROOT.pathname, new URL(SHELL).pathname, new URL('404.html', ROOT).pathname]);
 const FILMS = ["./media-216/880be43dcec7d2bd.mp4","./media-216/cc1eb5936f0382ff.mp4","./media-216/defa615629d082b4.mp4","./media-216/e9b8311ea90801eb.mp4","./media-216/eb9d223932cdb7c0.mp4","./media-216/frihed.mp4"];
@@ -66,7 +66,7 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     replacing = !!self.registration.active;
     const response = await fetch(RELEASE_URL, {cache: 'no-store'});
-    if (!response.ok || !(await response.clone().text()).includes('name="nyvestor-release" content="216"')) {
+    if (!response.ok || !(await response.clone().text()).includes('name="nyvestor-release" content="217"')) {
       throw new Error('Waiting for the matching Nyvestor release');
     }
     const cache = await caches.open(CACHE);
@@ -100,7 +100,7 @@ self.addEventListener('activate', event => {
       // Do not await a navigation inside activation. Its fetch waits for activation.
       // Older versions have no message handler and need a direct navigation.
       client.navigate(client.url).catch(() => {
-        client.postMessage({type: 'nyvestor-ready', release: Number('216')});
+        client.postMessage({type: 'nyvestor-ready', release: Number('217')});
       });
     }
   })());
@@ -108,7 +108,7 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('message', event => {
   if (event.data?.type === 'nyvestor-version') {
-    event.source?.postMessage({type: 'nyvestor-ready', release: Number('216')});
+    event.source?.postMessage({type: 'nyvestor-ready', release: Number('217')});
   }
 });
 
@@ -117,7 +117,7 @@ async function navigation() {
   const local = await cache.match(SHELL);
   if (local) return local;
   const response = await fetch(RELEASE_URL, {cache: 'no-store'});
-  if (response.ok && (await response.clone().text()).includes('name="nyvestor-release" content="216"')) {
+  if (response.ok && (await response.clone().text()).includes('name="nyvestor-release" content="217"')) {
     try { await cache.put(SHELL, response.clone()); } catch { /* Online use still works. */ }
   }
   return response;
